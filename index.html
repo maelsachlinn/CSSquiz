@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS Quiz</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    .quiz-container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 700px;
+      width: 100%;
+      padding: 3rem;
+    }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .quiz-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #1a202c;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .quiz-subtitle {
+      font-size: 1.125rem;
+      color: #718096;
+      margin: 0;
+    }
+
+    .progress-bar {
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      margin-bottom: 2rem;
+    }
+
+    .question-number {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #667eea;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .question-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 1.5rem;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .option {
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1.125rem;
+      color: #2d3748;
+      font-weight: 500;
+    }
+
+    .option:hover {
+      border-color: #667eea;
+      background: #edf2f7;
+      transform: translateX(4px);
+    }
+
+    .option.selected {
+      border-color: #667eea;
+      background: #edf2f7;
+    }
+
+    .option.correct {
+      border-color: #48bb78;
+      background: #f0fff4;
+      color: #22543d;
+    }
+
+    .option.incorrect {
+      border-color: #f56565;
+      background: #fff5f5;
+      color: #742a2a;
+    }
+
+    .option.disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .feedback {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .feedback.correct {
+      background: #f0fff4;
+      color: #22543d;
+      border: 2px solid #48bb78;
+      display: block;
+    }
+
+    .feedback.incorrect {
+      background: #fff5f5;
+      color: #742a2a;
+      border: 2px solid #f56565;
+      display: block;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.875rem 2rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #2d3748;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e0;
+    }
+
+    .results-card {
+      text-align: center;
+      display: none;
+    }
+
+    .results-card.active {
+      display: block;
+    }
+
+    .score-circle {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2rem auto;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .score-text {
+      color: white;
+      font-size: 3.5rem;
+      font-weight: 800;
+    }
+
+    .results-message {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 1rem;
+    }
+
+    .results-detail {
+      font-size: 1.125rem;
+      color: #718096;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .quiz-container {
+        padding: 2rem 1.5rem;
+      }
+
+      .quiz-title {
+        font-size: 2rem;
+      }
+
+      .question-text {
+        font-size: 1.25rem;
+      }
+
+      .option {
+        padding: 1rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="quiz-container">
+   <div class="quiz-header">
+    <h1 class="quiz-title" id="quizTitle">CSS Knowledge Quiz</h1>
+    <p class="quiz-subtitle" id="quizSubtitle">Test your CSS skills with 10 questions</p>
+   </div>
+   <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+   </div>
+   <div id="quizContent">
+    <div class="question-card">
+     <div class="question-number" id="questionNumber">
+      Question 1 of 5
+     </div>
+     <h2 class="question-text" id="questionText"></h2>
+     <div class="options" id="optionsContainer"></div>
+     <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="nav-buttons"><button class="btn btn-secondary" id="prevBtn" style="display: none;">Previous</button> <button class="btn btn-primary" id="nextBtn" disabled>Next Question</button>
+    </div>
+   </div>
+   <div class="results-card" id="resultsCard">
+    <h2 class="results-message" id="resultsMessage"></h2>
+    <div class="score-circle">
+     <div class="score-text" id="scoreText"></div>
+    </div>
+    <p class="results-detail" id="resultsDetail"></p><button class="btn btn-primary" id="restartBtn">Restart Quiz</button>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      quiz_title: "CSS Knowledge Quiz",
+      quiz_subtitle: "Test your CSS skills with 10 questions",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#2d3748",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#e2e8f0",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    const quizData = [
+      {
+        question: "What does CSS stand for?",
+        options: [
+          "Computer Style Sheets",
+          "Cascading Style Sheets",
+          "Creative Style Sheets",
+          "Colorful Style Sheets"
+        ],
+        correct: 1,
+        explanation: "CSS stands for Cascading Style Sheets, which describes how HTML elements are displayed."
+      },
+      {
+        question: "Which property is used to change the background color?",
+        options: [
+          "color",
+          "bgcolor",
+          "background-color",
+          "bg-color"
+        ],
+        correct: 2,
+        explanation: "The background-color property is used to set the background color of an element."
+      },
+      {
+        question: "How do you make text bold in CSS?",
+        options: [
+          "font-weight: bold;",
+          "text-style: bold;",
+          "font: bold;",
+          "text-weight: bold;"
+        ],
+        correct: 0,
+        explanation: "The font-weight property with value 'bold' is used to make text bold."
+      },
+      {
+        question: "Which CSS property controls the text size?",
+        options: [
+          "text-size",
+          "font-style",
+          "text-style",
+          "font-size"
+        ],
+        correct: 3,
+        explanation: "The font-size property is used to control the size of text."
+      },
+      {
+        question: "How do you select an element with id 'header'?",
+        options: [
+          ".header",
+          "#header",
+          "*header",
+          "header"
+        ],
+        correct: 1,
+        explanation: "The # symbol is used to select elements by their id attribute in CSS."
+      },
+      {
+        question: "Which property is used to change the text color?",
+        options: [
+          "text-color",
+          "font-color",
+          "color",
+          "text-style"
+        ],
+        correct: 2,
+        explanation: "The color property is used to change the color of text in CSS."
+      },
+      {
+        question: "What is the correct CSS syntax for making all paragraphs bold?",
+        options: [
+          "p {font-weight: bold;}",
+          "<p style='font-weight: bold;'>",
+          "p {text-size: bold;}",
+          "p: bold;"
+        ],
+        correct: 0,
+        explanation: "The correct syntax uses the selector followed by curly braces with the property and value."
+      },
+      {
+        question: "How do you add a border to an element?",
+        options: [
+          "border-style: solid;",
+          "border: 1px solid black;",
+          "outline: border;",
+          "edge: 1px;"
+        ],
+        correct: 1,
+        explanation: "The border property can set width, style, and color in one declaration."
+      },
+      {
+        question: "Which property is used to change the spacing between lines of text?",
+        options: [
+          "line-height",
+          "text-spacing",
+          "line-spacing",
+          "spacing"
+        ],
+        correct: 0,
+        explanation: "The line-height property controls the spacing between lines of text."
+      },
+      {
+        question: "Which of these is a valid hexadecimal color code?",
+        options: [
+          "#GGGGGG",
+          "#12345G",
+          "#FF5733",
+          "#ZZZZZZ"
+        ],
+        correct: 2,
+        explanation: "Hexadecimal color codes use # followed by 6 characters (0-9 and A-F). #FF5733 is a valid hex color."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answers = [];
+
+    function updateUI(config) {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+      document.getElementById('quizTitle').textContent = config.quiz_title || defaultConfig.quiz_title;
+      document.getElementById('quizTitle').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.getElementById('quizTitle').style.fontSize = `${baseSize * 2.5}px`;
+      document.getElementById('quizTitle').style.color = config.text_color || defaultConfig.text_color;
+
+      document.getElementById('quizSubtitle').textContent = config.quiz_subtitle || defaultConfig.quiz_subtitle;
+      document.getElementById('quizSubtitle').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.getElementById('quizSubtitle').style.fontSize = `${baseSize * 1.125}px`;
+
+      document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, ${config.primary_action_color || defaultConfig.primary_action_color} 100%)`;
+
+      const container = document.querySelector('.quiz-container');
+      container.style.background = config.surface_color || defaultConfig.surface_color;
+
+      const questionText = document.getElementById('questionText');
+      questionText.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      questionText.style.fontSize = `${baseSize * 1.5}px`;
+      questionText.style.color = config.text_color || defaultConfig.text_color;
+
+      const options = document.querySelectorAll('.option');
+      options.forEach(option => {
+        option.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        option.style.fontSize = `${baseSize * 1.125}px`;
+        option.style.color = config.text_color || defaultConfig.text_color;
+      });
+
+      const buttons = document.querySelectorAll('.btn-primary');
+      buttons.forEach(btn => {
+        btn.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, ${config.background_color || defaultConfig.background_color} 100%)`;
+      });
+
+      const secondaryButtons = document.querySelectorAll('.btn-secondary');
+      secondaryButtons.forEach(btn => {
+        btn.style.background = config.secondary_action_color || defaultConfig.secondary_action_color;
+        btn.style.color = config.text_color || defaultConfig.text_color;
+      });
+
+      const progressFill = document.getElementById('progressFill');
+      progressFill.style.background = `linear-gradient(90deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, ${config.background_color || defaultConfig.background_color} 100%)`;
+    }
+
+    async function onConfigChange(config) {
+      updateUI(config);
+    }
+
+    function displayQuestion() {
+      const question = quizData[currentQuestion];
+      document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+      document.getElementById('questionText').textContent = question.question;
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'option';
+        optionDiv.textContent = option;
+        optionDiv.dataset.index = index;
+        
+        if (answers[currentQuestion] !== undefined) {
+          optionDiv.classList.add('disabled');
+          if (index === answers[currentQuestion]) {
+            optionDiv.classList.add('selected');
+            if (index === question.correct) {
+              optionDiv.classList.add('correct');
+            } else {
+              optionDiv.classList.add('incorrect');
+            }
+          }
+          if (index === question.correct) {
+            optionDiv.classList.add('correct');
+          }
+        } else {
+          optionDiv.addEventListener('click', selectOption);
+        }
+        
+        optionsContainer.appendChild(optionDiv);
+      });
+
+      if (window.elementSdk && window.elementSdk.config) {
+        updateUI(window.elementSdk.config);
+      }
+      
+      updateProgress();
+      updateNavButtons();
+      updateFeedback();
+    }
+
+    function selectOption(e) {
+      if (answers[currentQuestion] !== undefined) return;
+      
+      const selectedIndex = parseInt(e.target.dataset.index);
+      answers[currentQuestion] = selectedIndex;
+      
+      const options = document.querySelectorAll('.option');
+      options.forEach(option => {
+        option.classList.add('disabled');
+        option.removeEventListener('click', selectOption);
+      });
+      
+      e.target.classList.add('selected');
+      
+      const question = quizData[currentQuestion];
+      if (selectedIndex === question.correct) {
+        e.target.classList.add('correct');
+        score++;
+      } else {
+        e.target.classList.add('incorrect');
+        options[question.correct].classList.add('correct');
+      }
+      
+      updateFeedback();
+      updateNavButtons();
+    }
+
+    function updateFeedback() {
+      const feedback = document.getElementById('feedback');
+      const question = quizData[currentQuestion];
+      
+      if (answers[currentQuestion] !== undefined) {
+        feedback.textContent = question.explanation;
+        if (answers[currentQuestion] === question.correct) {
+          feedback.className = 'feedback correct';
+        } else {
+          feedback.className = 'feedback incorrect';
+        }
+      } else {
+        feedback.className = 'feedback';
+        feedback.style.display = 'none';
+      }
+    }
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / quizData.length) * 100;
+      document.getElementById('progressFill').style.width = `${progress}%`;
+    }
+
+    function updateNavButtons() {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      prevBtn.style.display = currentQuestion > 0 ? 'block' : 'none';
+      
+      if (currentQuestion === quizData.length - 1) {
+        nextBtn.textContent = 'See Results';
+      } else {
+        nextBtn.textContent = 'Next Question';
+      }
+      
+      nextBtn.disabled = answers[currentQuestion] === undefined;
+    }
+
+    function showResults() {
+      document.getElementById('quizContent').style.display = 'none';
+      document.getElementById('resultsCard').classList.add('active');
+      
+      const percentage = Math.round((score / quizData.length) * 100);
+      document.getElementById('scoreText').textContent = `${percentage}%`;
+      document.getElementById('resultsDetail').textContent = `You got ${score} out of ${quizData.length} questions correct!`;
+      
+      let message = '';
+      if (percentage === 100) {
+        message = '🎉 Perfect Score!';
+      } else if (percentage >= 80) {
+        message = '🌟 Excellent Work!';
+      } else if (percentage >= 60) {
+        message = '👍 Good Job!';
+      } else {
+        message = '📚 Keep Learning!';
+      }
+      document.getElementById('resultsMessage').textContent = message;
+
+      if (window.elementSdk && window.elementSdk.config) {
+        const config = window.elementSdk.config;
+        const baseSize = config.font_size || defaultConfig.font_size;
+        const customFont = config.font_family || defaultConfig.font_family;
+        const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+        document.getElementById('resultsMessage').style.fontFamily = `${customFont}, ${baseFontStack}`;
+        document.getElementById('resultsMessage').style.fontSize = `${baseSize * 1.5}px`;
+        document.getElementById('resultsMessage').style.color = config.text_color || defaultConfig.text_color;
+
+        document.getElementById('resultsDetail').style.fontFamily = `${customFont}, ${baseFontStack}`;
+        document.getElementById('resultsDetail').style.fontSize = `${baseSize * 1.125}px`;
+
+        const scoreCircle = document.querySelector('.score-circle');
+        scoreCircle.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, ${config.background_color || defaultConfig.background_color} 100%)`;
+      }
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      answers = [];
+      document.getElementById('quizContent').style.display = 'block';
+      document.getElementById('resultsCard').classList.remove('active');
+      displayQuestion();
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        displayQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        displayQuestion();
+      }
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', restartQuiz);
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+          ["quiz_subtitle", config.quiz_subtitle || defaultConfig.quiz_subtitle]
+        ])
+      });
+    }
+
+    displayQuestion();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a0084597135c6a4',t:'MTc2MzM5NjAyMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
